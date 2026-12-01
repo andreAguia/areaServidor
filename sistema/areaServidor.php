@@ -16,7 +16,7 @@ if (Verifica::acesso($idUsuario, [1, 3, 9, 10, 11])) {
     # Conecta ao Banco de Dados
     $intra = new Intra();
     $pessoal = new Pessoal();
-    
+
     # Informa se estamos em manutenção
     if ($intra->get_variavel('manutencao')) {
         label('Em Manutenção');
@@ -53,9 +53,9 @@ if (Verifica::acesso($idUsuario, [1, 3, 9, 10, 11])) {
     $page = new Page();
     $page->iniciaPagina();
 
-    if ($fase <> "servidorPhp" 
-            AND $fase <> "servidorWeb" 
-            AND $fase <> "backup" 
+    if ($fase <> "servidorPhp"
+            AND $fase <> "servidorWeb"
+            AND $fase <> "backup"
             AND $fase <> "proUenfSetor"
             AND $fase <> "proUenfDiretoria") {
 
@@ -88,7 +88,7 @@ if (Verifica::acesso($idUsuario, [1, 3, 9, 10, 11])) {
         #$menu1->add_link($linkSobre,"right");
 
         $menu1->show();
-        
+
         # Titulo
         titulo('Área do Servidor');
 
@@ -957,10 +957,10 @@ if (Verifica::acesso($idUsuario, [1, 3, 9, 10, 11])) {
             $tabela->set_classe(["pessoal", null, null, null, null, "pessoal"]);
             $tabela->set_metodo(["get_nomeECargoELotacao", null, null, null, null, "get_feriasPeriodo"]);
             $tabela->set_conteudo($result);
-            
+
             $tabela->set_rowspan(0);
             $tabela->set_grupoCorColuna(0);
-            
+
             $tabela->show();
 
             $tab->fechaConteudo();
@@ -1005,9 +1005,9 @@ if (Verifica::acesso($idUsuario, [1, 3, 9, 10, 11])) {
 
             # Pega o ano
             $ano = date("Y");
-            
+
             # Lotação 
-            $form = new Form('?fase=afastamentoUenf');            
+            $form = new Form('?fase=afastamentoUenf');
             $result = $pessoal->select('(SELECT idlotacao, concat(IFnull(tblotacao.DIR,"")," - ",IFnull(tblotacao.GER,"")," - ",IFnull(tblotacao.nome,"")) lotacao
                                           FROM tblotacao
                                          WHERE ativo) UNION (SELECT distinct DIR, DIR
@@ -1281,6 +1281,15 @@ if (Verifica::acesso($idUsuario, [1, 3, 9, 10, 11])) {
             $botao->set_url('?fase=servidorPhp');
             $botao->set_target('blank');
             $menu->add_item($botao);
+            
+            # Informação do PHP
+            $botao = new BotaoGrafico();
+            $botao->set_label('Log PHP');
+            $botao->set_title('Informações sobre&#10;a versão do PHP');
+            $botao->set_imagem(PASTA_FIGURAS . 'log.png', $tamanhoImage, $tamanhoImage);
+            $botao->set_url('?fase=phpLog');
+            #$botao->set_target('blank');
+            $menu->add_item($botao);
 
             # Informação do Servidor Web
             $botao = new BotaoGrafico();
@@ -1491,11 +1500,22 @@ if (Verifica::acesso($idUsuario, [1, 3, 9, 10, 11])) {
 
         ##################################################################
 
+        case "phpLog" :
+            $conteudo = file_get_contents('var/log/php8.5-fpm.log');
+
+            if ($conteudo !== false) {
+                echo nl2br(htmlspecialchars($conteudo, ENT_QUOTES, 'UTF-8'));
+            } else {
+                echo 'Não foi possível ler o arquivo.';
+            } break;
+
+        ##################################################################
+
         case "servidorPhp" :
-            phpinfo();
+            echo phpinfo();
             break;
 
-        ##################################################################        
+        ##################################################################          
 
         case "proUenfSetor" :
             loadPage("../relatorios/folhaPresenca.mensal.horarios.php");
